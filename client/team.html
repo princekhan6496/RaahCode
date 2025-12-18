@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="center">
+  <input id="roomInput" placeholder="Room ID">
+  <input id="passInput" placeholder="Password">
+  <button id="joinBtn">Join</button>
+  <button onclick="back()">Back</button>
+  <p id="error"></p>
+</div>
+
+<div id="loading" class="hidden">Joining…</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
