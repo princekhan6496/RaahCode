@@ -8,7 +8,7 @@ const app = express()
 const server = http.createServer(app)
 const io = new Server(server)
 
-/* ===== SECURITY (CSP + SOCKET SAFE) ===== */
+/* ===== SECURITY (CSP FIXED) ===== */
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -84,7 +84,6 @@ io.on("connection", socket => {
     io.to(socket.roomId).emit("room-users", room.users)
   })
 
-  /* ===== ADMIN KICK FEATURE ===== */
   socket.on("kick-user", targetId => {
     const room = rooms[socket.roomId]
     if (!room) return
@@ -109,6 +108,15 @@ io.on("connection", socket => {
     if (!room) return
 
     delete room.users[socket.id]
+
+    if (socket.id === room.admin) {
+      const ids = Object.keys(room.users)
+      room.admin = ids.length ? ids[0] : null
+      if (room.admin) {
+        io.to(room.admin).emit("admin-status", true)
+      }
+    }
+
     io.to(socket.roomId).emit("room-users", room.users)
 
     if (Object.keys(room.users).length === 0) {

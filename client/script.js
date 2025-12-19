@@ -9,9 +9,20 @@ function genRoom(){
 /* ================= NAME PAGE ================= */
 if(get("nameBtn")){
   get("nameBtn").onclick = () => {
-    if(!get("nameInput").value) return
-    localStorage.setItem("name", get("nameInput").value)
-    go("mode.html")
+    const name = get("nameInput").value.trim()
+    if(!name) return
+
+    localStorage.setItem("name", name)
+
+    const params = new URLSearchParams(location.search)
+    if(params.get("room") && params.get("pass")){
+      localStorage.setItem("roomId", params.get("room"))
+      localStorage.setItem("password", params.get("pass"))
+      localStorage.setItem("mode","team")
+      go("team.html")
+    } else {
+      go("mode.html")
+    }
   }
 }
 
@@ -26,11 +37,15 @@ if(get("individualBtn")){
 
 /* ================= TEAM PAGE ================= */
 if(get("joinBtn")){
+
+  if(!localStorage.getItem("name")){
+    go("index.html")
+  }
+
   const socket = io()
 
-  const params = new URLSearchParams(location.search)
-  if(params.get("room")) get("roomInput").value = params.get("room")
-  if(params.get("pass")) get("passInput").value = params.get("pass")
+  get("roomInput").value = localStorage.getItem("roomId") || ""
+  get("passInput").value = localStorage.getItem("password") || ""
 
   get("generateBtn").onclick = () => {
     get("roomInput").value = genRoom()
@@ -38,7 +53,7 @@ if(get("joinBtn")){
 
   get("copyBtn").onclick = () => {
     navigator.clipboard.writeText(get("roomInput").value)
-      .then(() => alert("Room ID copied"))
+      .then(()=>alert("Room ID copied"))
   }
 
   get("joinBtn").onclick = () => {
@@ -65,7 +80,7 @@ if(get("joinBtn")){
 }
 
 /* ================= MAP PAGE ================= */
-if (get("map")) {
+if(get("map")){
 
   const socket = io()
 
@@ -79,49 +94,75 @@ if (get("map")) {
   let markers = {}
   let route = null
   let destMarker = null
+  let panelOpen = true
+
+  let routeSummary = null
+  let destinationLatLng = null
 
   const map = L.map("map").setView([20.59,78.96],5)
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map)
 
-  /* JOIN ROOM */
+  /* Hide team UI in individual mode */
+  if(mode === "individual"){
+    get("inviteBtn").style.display = "none"
+    get("membersPanel").style.display = "none"
+  }
+
+  /* Join room only in team mode */
   if(mode === "team"){
     socket.emit("join-room",{ roomId, password, name })
   }
 
-  /* EXIT */
+  /* Exit */
   get("exitBtn").onclick = () => {
     localStorage.clear()
-    location.href = "index.html"
+    go("index.html")
   }
 
-  /* INVITE */
-  get("inviteBtn").onclick = () => {
-    const link =
-      `${location.origin}/team.html?room=${roomId}&pass=${password}`
-    navigator.clipboard.writeText(link)
-      .then(() => alert("Invite link copied"))
+  /* Invite */
+  if(get("inviteBtn")){
+    get("inviteBtn").onclick = () => {
+      const link =
+        `${location.origin}/index.html?room=${roomId}&pass=${password}`
+      navigator.clipboard.writeText(link)
+        .then(()=>alert("Invite link copied"))
+    }
   }
 
-  /* ADMIN STATUS */
+  /* Toggle members panel */
+  get("togglePanel").onclick = () => {
+    panelOpen = !panelOpen
+    get("membersList").style.display = panelOpen ? "block" : "none"
+    get("togglePanel").innerText = panelOpen ? "−" : "+"
+  }
+
   socket.on("admin-status", a => isAdmin = a)
 
-  /* LOCATION */
+  /* Location updates */
   navigator.geolocation.watchPosition(p => {
-    myPos = { lat: p.coords.latitude, lng: p.coords.longitude }
-    socket.emit("location-update", myPos)
+    myPos = { lat:p.coords.latitude, lng:p.coords.longitude }
+
+    if(mode === "team"){
+      socket.emit("location-update", myPos)
+    }
+
+    if(routeSummary && destinationLatLng){
+      updateDistanceUI(myPos)
+    }
   })
 
-  /* KICKED */
+  /* Kicked */
   socket.on("kicked", () => {
     alert("You were removed by admin")
     localStorage.clear()
-    location.href = "index.html"
+    go("index.html")
   })
 
-  /* USERS + MEMBERS PANEL */
+  /* Users + members panel */
   socket.on("room-users", users => {
 
-    /* MARKERS */
+    if(mode !== "team") return
+
     for(let id in markers){
       if(!users[id]){
         map.removeLayer(markers[id])
@@ -145,13 +186,18 @@ if (get("map")) {
       }
     }
 
-    /* MEMBERS PANEL */
     const list = get("membersList")
     list.innerHTML = ""
 
-    for(let id in users){
+    const ids = Object.keys(users)
+    ids.forEach(id => {
       const li = document.createElement("li")
-      li.textContent = users[id].name
+      let label = users[id].name
+
+      if(id === socket.id) label += " (You)"
+      if(id === ids[0]) label += " [Admin]"
+
+      li.textContent = label
 
       if(isAdmin && id !== socket.id){
         const btn = document.createElement("button")
@@ -160,22 +206,30 @@ if (get("map")) {
         btn.onclick = () => socket.emit("kick-user", id)
         li.appendChild(btn)
       }
-
       list.appendChild(li)
-    }
+    })
   })
 
-  /* MAP CLICK */
+  /* Map click */
   map.on("click", e => {
 
     if(!myPos) return
 
+    if(route) map.removeControl(route)
+
     if(mode === "individual"){
-      if(route) map.removeControl(route)
       route = L.Routing.control({
         waypoints:[myPos, e.latlng],
+        addWaypoints:false,
+        draggableWaypoints:false,
         show:false
-      }).addTo(map)
+      })
+      .on("routesfound", ev => {
+        routeSummary = ev.routes[0].summary
+        destinationLatLng = e.latlng
+        updateDistanceUI(myPos)
+      })
+      .addTo(map)
     }
 
     if(mode === "team" && isAdmin){
@@ -183,16 +237,51 @@ if (get("map")) {
     }
   })
 
-  /* DESTINATION */
   socket.on("room-destination", d => {
 
     if(route) map.removeControl(route)
     if(destMarker) map.removeLayer(destMarker)
 
     destMarker = L.marker(d).addTo(map)
+
     route = L.Routing.control({
       waypoints:[myPos, d],
+      addWaypoints:false,
+      draggableWaypoints:false,
       show:false
-    }).addTo(map)
+    })
+    .on("routesfound", ev => {
+      routeSummary = ev.routes[0].summary
+      destinationLatLng = d
+      updateDistanceUI(myPos)
+    })
+    .addTo(map)
   })
+
+  /* Distance + ETA */
+  function updateDistanceUI(currentPos){
+
+    const current = L.latLng(currentPos.lat, currentPos.lng)
+    const dest = L.latLng(destinationLatLng.lat, destinationLatLng.lng)
+
+    const remainingMeters = current.distanceTo(dest)
+    const remainingKm = (remainingMeters / 1000).toFixed(2)
+
+    const speed = 10
+    const remainingSeconds = remainingMeters / speed
+    const remainingMinutes = Math.max(1, Math.round(remainingSeconds / 60))
+
+    const eta = new Date(Date.now() + remainingSeconds * 1000)
+    const etaStr = eta.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    })
+
+    const box = get("distanceBox")
+    box.innerHTML =
+      `📍 Remaining: ${remainingKm} km<br>` +
+      `⏱ ETA: ${remainingMinutes} min (${etaStr})`
+
+    box.classList.remove("hidden")
+  }
 }

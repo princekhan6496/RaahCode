@@ -1,22 +1,37 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <title>Live Map</title>
+
+  <!-- ✅ REQUIRED FOR MOBILE -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css">
 </head>
 <body>
 
+<!-- Top Controls -->
 <button id="exitBtn">Exit</button>
 <button id="inviteBtn">Invite</button>
 
+<!-- ✅ DISTANCE / ETA BOX -->
+<div id="distanceBox" class="hidden"></div>
+
+<!-- Members Panel -->
 <div id="membersPanel">
-  <h3>Team Members</h3>
+  <div id="membersHeader">
+    <span>Team Members</span>
+    <button id="togglePanel">−</button>
+  </div>
   <ul id="membersList"></ul>
 </div>
 
+<!-- Map -->
 <div id="map"></div>
 
+<!-- Scripts -->
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
 <script src="/socket.io/socket.io.js"></script>
