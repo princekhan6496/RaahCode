@@ -1,15 +1,46 @@
 const express = require("express")
-const app = express()
-const http = require("http").createServer(app)
+const http = require("http")
 const { Server } = require("socket.io")
 const path = require("path")
+const helmet = require("helmet")
 
-const io = new Server(http)
+const app = express()
+const server = http.createServer(app)
+const io = new Server(server)
+
+/* ===== SECURITY (CSP + SOCKET SAFE) ===== */
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "https://unpkg.com"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://unpkg.com"],
+        imgSrc: [
+          "'self'",
+          "data:",
+          "blob:",
+          "https://*.tile.openstreetmap.org",
+          "https://unpkg.com"
+        ],
+        connectSrc: [
+          "'self'",
+          "ws:",
+          "wss:",
+          "https://router.project-osrm.org"
+        ]
+      }
+    }
+  })
+)
+
 app.use(express.static(path.join(__dirname, "../client")))
 
 const rooms = {}
 
 io.on("connection", socket => {
+
+  let lastUpdate = 0
 
   socket.on("join-room", ({ roomId, password, name }) => {
 
@@ -39,21 +70,37 @@ io.on("connection", socket => {
     io.to(roomId).emit("room-users", rooms[roomId].users)
   })
 
-  socket.on("location-update", loc => {
+  socket.on("location-update", ({ lat, lng }) => {
+    const now = Date.now()
+    if (now - lastUpdate < 1000) return
+    lastUpdate = now
+
     const room = rooms[socket.roomId]
     if (!room) return
 
-    room.users[socket.id].lat = loc.lat
-    room.users[socket.id].lng = loc.lng
+    room.users[socket.id].lat = lat
+    room.users[socket.id].lng = lng
 
     io.to(socket.roomId).emit("room-users", room.users)
+  })
+
+  /* ===== ADMIN KICK FEATURE ===== */
+  socket.on("kick-user", targetId => {
+    const room = rooms[socket.roomId]
+    if (!room) return
+    if (socket.id !== room.admin) return
+
+    if (room.users[targetId]) {
+      io.to(targetId).emit("kicked")
+      delete room.users[targetId]
+      io.to(socket.roomId).emit("room-users", room.users)
+    }
   })
 
   socket.on("set-destination", dest => {
     const room = rooms[socket.roomId]
     if (!room) return
     if (socket.id !== room.admin) return
-
     io.to(socket.roomId).emit("room-destination", dest)
   })
 
@@ -68,9 +115,9 @@ io.on("connection", socket => {
       delete rooms[socket.roomId]
     }
   })
-
 })
 
-http.listen(3000, () =>
-  console.log("Server running → http://localhost:3000/index.html")
+const PORT = process.env.PORT || 3000
+server.listen(PORT, () =>
+  console.log(`Server running at http://localhost:${PORT}`)
 )
