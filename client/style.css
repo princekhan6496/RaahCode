@@ -1,81 +1,314 @@
 /* ===== GLOBAL ===== */
-body, html {
+* {
   margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body, html {
   height: 100%;
-  font-family: Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  background: #f8f9fa;
+  color: #1a1a1a;
+  overflow-x: hidden;
 }
 
+/* ===== LANDING PAGE ===== */
 .center {
-  text-align: center;
-  margin-top: 20%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 40px 20px;
+  position: relative;
+  background: linear-gradient(135deg, #667eea 0%, #5a67d8 100%);
 }
 
-input, button {
-  margin: 6px;
-  padding: 10px;
+/* Subtle decorative elements */
+.center::before {
+  content: '';
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  top: -100px;
+  right: -100px;
+}
+
+.center::after {
+  content: '';
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  bottom: -50px;
+  left: -50px;
+}
+
+h1 {
+  font-size: clamp(56px, 10vw, 88px);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #ffffff;
+  margin-bottom: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  text-transform: uppercase;
+}
+
+h2 {
+  font-size: clamp(15px, 2.5vw, 18px);
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 48px;
+  letter-spacing: 0.5px;
+  text-align: center;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-style: normal;
+  max-width: 500px;
+  padding: 0 20px;
+  line-height: 1.6;
+}
+
+/* Subtle decorative line */
+h2::before {
+  content: '';
+  display: block;
+  width: 80px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.4);
+  margin: 0 auto 20px;
+}
+
+/* ===== INPUTS ===== */
+input {
+  width: 100%;
+  max-width: 360px;
+  padding: 16px 24px;
+  font-size: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  margin-bottom: 14px;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.95);
+  font-family: inherit;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.4);
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px);
+}
+
+input::placeholder {
+  color: #999;
+}
+
+/* ===== BUTTONS ===== */
+button {
+  width: 100%;
+  max-width: 360px;
+  padding: 16px 32px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+  background: #ffffff;
+  color: #667eea;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  letter-spacing: 0.3px;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+/* Primary button */
+#nameBtn, #joinBtn {
+  background: #ffffff;
+  color: #667eea;
+}
+
+/* Secondary buttons */
+#individualBtn, #teamBtn {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+#individualBtn:hover, #teamBtn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+#generateBtn, #copyBtn {
+  background: rgba(255, 255, 255, 0.9);
+  color: #667eea;
+}
+
+#generateBtn:hover, #copyBtn:hover {
+  background: #ffffff;
+}
+
+button[onclick="back()"] {
+  background: transparent;
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+}
+
+button[onclick="back()"]:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* ===== ERROR MESSAGE ===== */
+#error {
+  color: #fff3cd;
+  font-size: 14px;
+  margin-top: 16px;
+  text-align: center;
+  font-weight: 500;
+  background: rgba(0, 0, 0, 0.15);
+  padding: 12px 24px;
+  border-radius: 8px;
+}
+
+#loading {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   font-size: 16px;
+  color: #667eea;
+  background: #ffffff;
+  padding: 20px 40px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  font-weight: 500;
 }
 
 /* ===== MAP ===== */
 #map {
   height: 100vh;
   width: 100vw;
+  position: fixed;
+  top: 0;
+  left: 0;
 }
 
 /* ===== TOP BUTTONS ===== */
 #exitBtn, #inviteBtn {
-  position: absolute;
-  top: 10px;
+  position: fixed;
   z-index: 1000;
-  padding: 8px 12px;
+  padding: 12px 24px;
   font-size: 14px;
-}
-
-#inviteBtn {
-  right: 90px;
+  background: #ffffff;
+  color: #667eea;
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  font-weight: 600;
+  min-width: auto;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  letter-spacing: 0.3px;
 }
 
 #exitBtn {
-  right: 10px;
+  top: 20px;
+  right: 20px;
 }
 
-/* ===== MARKER LABEL ===== */
-.marker-name {
-  background: white;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: bold;
-  white-space: nowrap;
+#inviteBtn {
+  top: 20px;
+  right: 110px;
 }
 
-/* ===== MEMBERS PANEL (DESKTOP DEFAULT) ===== */
-#membersPanel {
-  position: absolute;
-  top: 60px;
-  left: 10px;
-  width: 220px;
-  background: white;
-  border-radius: 8px;
-  padding: 10px;
+#exitBtn:hover, #inviteBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+/* ===== DISTANCE / ETA BOX ===== */
+#distanceBox {
+  position: fixed;
+  top: 76px;
+  right: 20px;
+  background: #ffffff;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
   z-index: 1000;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.12);
+  line-height: 1.7;
+  min-width: 200px;
+  color: #667eea;
+}
+
+/* ===== MEMBERS PANEL ===== */
+#membersPanel {
+  position: fixed;
+  top: 76px;
+  left: 20px;
+  width: 280px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  z-index: 1000;
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.12);
 }
 
 #membersHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-weight: bold;
-  font-size: 14px;
-  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f0f0f0;
+  color: #667eea;
+  letter-spacing: 0.5px;
 }
 
 #togglePanel {
-  background: none;
+  background: #f5f7fa;
   border: none;
-  font-size: 20px;
+  font-size: 18px;
   cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #667eea;
+  min-width: auto;
+  max-width: none;
+  margin: 0;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+#togglePanel:hover {
+  background: #e8ecf1;
+  transform: none;
 }
 
 /* ===== MEMBERS LIST ===== */
@@ -83,48 +316,131 @@ input, button {
   list-style: none;
   padding: 0;
   margin: 0;
-  max-height: 220px;
+  max-height: 320px;
   overflow-y: auto;
+}
+
+#membersList::-webkit-scrollbar {
+  width: 5px;
+}
+
+#membersList::-webkit-scrollbar-thumb {
+  background: #d0d7e0;
+  border-radius: 10px;
+}
+
+#membersList::-webkit-scrollbar-track {
+  background: #f5f7fa;
+  border-radius: 10px;
 }
 
 #membersList li {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  padding: 12px 8px;
   font-size: 14px;
+  border-bottom: 1px solid #f5f7fa;
+  border-radius: 8px;
+  margin-bottom: 4px;
+  transition: all 0.2s ease;
+}
+
+#membersList li:hover {
+  background: #f8f9fb;
+}
+
+#membersList li:last-child {
+  border-bottom: none;
 }
 
 /* ===== KICK BUTTON ===== */
 .kickBtn {
-  background: red;
-  color: white;
-  border: none;
-  padding: 4px 8px;
+  background: #ffffff;
+  color: #e53e3e;
+  border: 1px solid #e53e3e;
+  padding: 6px 14px;
   font-size: 12px;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 8px;
+  font-weight: 600;
+  min-width: auto;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  letter-spacing: 0.3px;
+  transition: all 0.2s ease;
 }
 
-/* ===== UTIL ===== */
+.kickBtn:hover {
+  background: #e53e3e;
+  color: #ffffff;
+  transform: none;
+}
+
+/* ===== MARKER LABEL ===== */
+.marker-name {
+  background: #667eea;
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+  box-shadow: 0 3px 12px rgba(102, 126, 234, 0.35);
+  position: absolute;
+  top: -45px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* ===== UTILITY ===== */
 .hidden {
-  display: none;
+  display: none !important;
 }
 
 /* ================================================= */
-/* ================= MOBILE STYLES ================= */
+/* ================= RESPONSIVE ==================== */
 /* ================================================= */
 
+/* Tablets */
 @media (max-width: 768px) {
+  h1 {
+    font-size: 64px;
+  }
 
-  /* Bigger buttons for touch */
+  h2 {
+    font-size: 17px;
+    margin-bottom: 40px;
+  }
+
+  input, button {
+    max-width: 100%;
+  }
+
+  /* Top buttons */
   #exitBtn, #inviteBtn {
-    font-size: 16px;
-    padding: 10px 14px;
+    top: 16px;
+    padding: 11px 20px;
+    font-size: 13px;
+  }
+
+  #exitBtn {
+    right: 16px;
   }
 
   #inviteBtn {
     right: 100px;
+  }
+
+  /* Distance box */
+  #distanceBox {
+    top: auto;
+    bottom: 300px;
+    left: 16px;
+    right: 16px;
+    text-align: center;
   }
 
   /* Members panel becomes bottom sheet */
@@ -132,9 +448,11 @@ input, button {
     top: auto;
     bottom: 0;
     left: 0;
+    right: 0;
     width: 100%;
-    border-radius: 12px 12px 0 0;
-    max-height: 45vh;
+    border-radius: 20px 20px 0 0;
+    max-height: 50vh;
+    padding: 24px;
   }
 
   #membersHeader {
@@ -142,40 +460,107 @@ input, button {
   }
 
   #membersList {
-    max-height: 30vh;
+    max-height: calc(50vh - 100px);
+  }
+}
+
+/* Mobile phones */
+@media (max-width: 480px) {
+  .center {
+    padding: 20px 16px;
   }
 
-  #membersList li {
+  h1 {
+    font-size: 52px;
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    font-size: 15px;
+    margin-bottom: 36px;
+  }
+
+  input {
+    padding: 14px 20px;
     font-size: 15px;
   }
 
-  .kickBtn {
+  button {
+    padding: 14px 28px;
+    font-size: 15px;
+  }
+
+  #exitBtn, #inviteBtn {
+    padding: 10px 18px;
     font-size: 13px;
-    padding: 6px 10px;
+  }
+
+  #inviteBtn {
+    right: 90px;
+  }
+
+  #distanceBox {
+    bottom: 280px;
+    font-size: 13px;
+    padding: 12px 18px;
+  }
+
+  #membersPanel {
+    padding: 20px;
+  }
+
+  #membersList li {
+    font-size: 14px;
+    padding: 10px 6px;
+  }
+
+  .kickBtn {
+    font-size: 11px;
+    padding: 6px 12px;
   }
 }
-/* ===== DISTANCE / ETA BOX ===== */
-#distanceBox {
-  position: absolute;
-  top: 55px;
-  right: 10px;
-  background: white;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: bold;
-  z-index: 1000;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-  line-height: 1.4;
+
+/* Extra small phones */
+@media (max-width: 360px) {
+  h1 {
+    font-size: 44px;
+  }
+
+  h2 {
+    font-size: 14px;
+  }
+
+  #exitBtn {
+    right: 12px;
+  }
+
+  #inviteBtn {
+    right: 80px;
+  }
 }
 
-/* Mobile adjustment */
-@media (max-width: 768px) {
-  #distanceBox {
-    top: auto;
-    bottom: 95px;
-    right: 10px;
-    left: 10px;
-    text-align: center;
+/* Landscape mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+  .center {
+    padding: 20px;
+    min-height: auto;
+  }
+
+  h1 {
+    font-size: 40px;
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  h2::before {
+    margin-bottom: 12px;
+  }
+
+  #membersPanel {
+    max-height: 65vh;
   }
 }
